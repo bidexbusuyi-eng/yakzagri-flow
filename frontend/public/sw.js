@@ -22,9 +22,6 @@ if (typeof swScope.addEventListener === "function") {
         return cache.addAll(STATIC_ASSETS);
       })
     );
-    if (typeof swScope.skipWaiting === "function") {
-      swScope.skipWaiting();
-    }
   });
 
   swScope.addEventListener("activate", (event) => {
@@ -259,6 +256,5 @@ if (typeof module !== "undefined" && module.exports) {
     CACHE_VERSION,
     CACHE_NAME,
     API_CACHE_NAME,
-    OFFLINE_URL,
   };
 }

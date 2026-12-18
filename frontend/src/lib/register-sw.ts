@@ -90,9 +90,13 @@ export function registerServiceWorker(onUpdateAvailable?: (waiting: ServiceWorke
       });
 
     // Reload once the new SW takes control so the page is served by it.
+    // Only reload when a previous controller existed, so the first-ever SW
+    // install (which claims the page) does not trigger an unexpected reload.
     let refreshing = false;
+    const hadController = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (refreshing) return;
+      if (!hadController) return;
       refreshing = true;
       window.location.reload();
     });
