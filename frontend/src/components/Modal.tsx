@@ -32,7 +32,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 motion-reduce:transition-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -42,7 +42,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative w-full ${sizeClasses[size]} rounded-lg bg-white p-6 shadow-xl dark:bg-gray-900`}
+        className={`relative w-full ${sizeClasses[size]} rounded-lg bg-white p-6 shadow-xl transition-transform duration-200 ease-out motion-reduce:animate-none motion-reduce:transition-none dark:bg-gray-900`}
       >
         <button
           type="button"
