@@ -2,109 +2,74 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { Bell, Menu, Search, Settings, User } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "@/lib/i18n";
 
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { LocaleSwitcher } from "@/components/LocaleSwitcher";
-import { ThemeToggle } from "@/components/ThemeToggle";
+const TOP_NAV = [
+  { href: "/dashboard", key: "nav.dashboard" },
+  { href: "/trades", key: "nav.trades" },
+  { href: "/assets", key: "nav.assets" },
+  { href: "/vault", key: "nav.vault" },
+] as const;
 
-export interface AppTopNavProps {
-  onToggleSidebar?: () => void;
-  className?: string;
-}
-
-export function AppTopNav({ onToggleSidebar, className }: AppTopNavProps) {
-  const t = useTranslations("nav");
+export default function AppTopNav() {
   const pathname = usePathname();
+  const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 flex h-14 w-full items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80",
-        className,
-      )}
-    >
-      <Button
-        variant="ghost"
-        size="icon"
-        className="md:hidden"
-        onClick={onToggleSidebar}
-        aria-label={t("toggleSidebar")}
-      >
-        <Menu className="h-5 w-5" />
-      </Button>
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <Link href="/" className="text-lg font-semibold text-slate-900">
+          {t("nav.brand")}
+        </Link>
 
-      <Link
-        href="/"
-        className="flex items-center gap-2 font-semibold tracking-tight"
-        aria-label={t("home")}
-      >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          S
-        </span>
-        <span className="hidden sm:inline">Stellar</span>
-      </Link>
+        <ul className="hidden items-center gap-6 md:flex">
+          {TOP_NAV.map((item) => {
+            const active = pathname?.startsWith(item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={
+                    active
+                      ? "text-sm font-medium text-slate-900"
+                      : "text-sm font-medium text-slate-500 hover:text-slate-900"
+                  }
+                >
+                  {t(item.key)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-      <div className="relative ms-4 hidden flex-1 max-w-md md:block">
-        <Search className="pointer-events-none absolute inset-s-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder={t("searchPlaceholder")}
-          className="ps-9"
-          aria-label={t("search")}
-        />
-      </div>
-
-      <div className="ms-auto flex items-center gap-1">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("notifications")}
-          className="relative"
+        <button
+          type="button"
+          className="inline-flex items-center rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 md:hidden"
+          aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
         >
-          <Bell className="h-5 w-5" />
-          <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive" />
-        </Button>
+          {menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+        </button>
+      </nav>
 
-        <LocaleSwitcher />
-        <ThemeToggle />
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("account")}
-              className="rounded-full"
-            >
-              <User className="h-5 w-5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>{t("account")}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/settings" className="flex items-center gap-2">
-                <Settings className="h-4 w-4" />
-                {t("settings")}
+      {menuOpen && (
+        <ul className="space-y-1 border-t border-slate-200 px-4 py-3 md:hidden">
+          {TOP_NAV.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="block rounded-md px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                onClick={() => setMenuOpen(false)}
+              >
+                {t(item.key)}
               </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </header>
   );
 }
-
-export default AppTopNav;
